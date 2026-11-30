@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FINTRACK — Shaxsiy Moliya Boshqaruv Paneli</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-emerald-500 selection:text-white">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Mobile Header -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/20">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <span class="font-extrabold text-lg tracking-tight">FIN<span class="text-emerald-500">TRACK</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Mavzuni o'zgartirish">
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+        </button>
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="mobileBackdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation (Clean, NO Profile/Name Footer) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between p-5 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+      <div>
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between mb-8 px-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/25">
+              <i data-lucide="trending-up" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-xl tracking-tight leading-none">FIN<span class="text-emerald-500">TRACK</span></h1>
+              <p class="text-[11px] font-medium text-slate-400 mt-1">Shaxsiy moliya nazorati</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1.5">
+          <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Umumiy ko'rinish</span>
+          </button>
+
+          <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+            <span>Xarajatlar nazorati</span>
+          </button>
+
+          <button onclick="switchTab('budgets')" id="nav-budgets" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+            <i data-lucide="pie-chart" class="w-5 h-5"></i>
+            <span>Budjet rejalashtirish</span>
+          </button>
+
+          <button onclick="switchTab('statistics')" id="nav-statistics" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+            <span>Statistika & Tahlil</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Controls (Only Theme Toggle & Setup/Reset) -->
+      <div class="space-y-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="openSetupModal(true)" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-500"></i>
+            <span>Boshlang'ich sozlamalar</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>
+
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="sun" class="w-4 h-4 text-amber-400 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 text-indigo-500 block dark:hidden"></i>
+            <span class="dark:hidden">Tungi rejim (Dark)</span>
+            <span class="hidden dark:inline">Kunduzgi rejim (Light)</span>
+          </span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+      
+      <!-- Top Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 id="pageTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Umumiy ko'rinish</h2>
+          <p id="pageSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Shaxsiy moliyaviy ko'rsatkichlaringiz va oylik tahlil</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openSetupModal(true)" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Sozlamalar</span>
+          </button>
+          <button onclick="openTransactionModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 transition flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Yangi amal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Current Balance -->
+        <div class="glass-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Umumiy balans</span>
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiBalance" class="text-2xl font-extrabold tracking-tight">0 so'm</div>
+          <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-400">
+            <span>Boshlang'ich:</span>
+            <span id="kpiInitialSub" class="font-semibold text-slate-600 dark:text-slate-300">0 so'm</span>
+          </div>
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="glass-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Oylik daromad</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiIncome" class="text-2xl font-extrabold tracking-tight text-emerald-500">0 so'm</div>
+          <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-400">
+            <span>Jami kirimlar asosida</span>
+          </div>
+        </div>
+
+        <!-- Total Expenses -->
+        <div class="glass-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jami xarajatlar</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+              <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiExpense" class="text-2xl font-extrabold tracking-tight text-rose-500">0 so'm</div>
+          <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-400">
+            <span id="kpiExpenseCount">0 ta xarajat amali</span>
+          </div>
+        </div>
+
+        <!-- Savings Rate -->
+        <div class="glass-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jamg'arma darajasi</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+              <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpiSavings" class="text-2xl font-extrabold tracking-tight">0%</div>
+          <div class="flex items-center gap-1.5 mt-2 text-xs font-semibold text-amber-500">
+            <span id="kpiSavingsAmount">0 so'm</span>
+            <span class="text-slate-400 font-normal">qoldiq mablag'</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: UMUMIY KO'RINISH (OVERVIEW) -->
+      <div id="tab-overview" class="tab-content space-y-6">
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Income vs Expense Bar Chart -->
+          <div class="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="text-base font-bold">Kirim va Xarajatlar nisbati</h3>
+                <p class="text-xs text-slate-400">Siz kiritgan mablag'lar va sarflar dinamikasi</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-semibold">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Kirim</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Chiqim</span>
+              </div>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="cashFlowChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Expense Breakdown Donut Chart -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold">Xarajatlar tarkibi</h3>
+              <p class="text-xs text-slate-400">Kategoriyalar bo'yicha sarf ulushi</p>
+            </div>
+            
+            <div id="donutWrapper" class="relative h-52 w-full my-3 flex items-center justify-center">
+              <canvas id="categoryDonutChart"></canvas>
+              <div id="donutEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-2">
+                  <i data-lucide="pie-chart" class="w-6 h-6"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Hali xarajatlar kiritilmagan</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">"Yangi amal" tugmasi orqali xarajat qo'shing</p>
+              </div>
+            </div>
+            
+            <div id="donutLegend" class="space-y-2 text-xs max-h-32 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Overview Row: Recent Transactions & Budget Snapshot -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Recent Transactions -->
+          <div class="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold">So'nggi amallar</h3>
+                <p class="text-xs text-slate-400">Eng oxirgi kiritilgan kirim va chiqimlar</p>
+              </div>
+              <button onclick="switchTab('expenses')" class="text-xs font-bold text-emerald-500 hover:text-emerald-400 flex items-center gap-1">
+                <span>Barchasi</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-400">
+                    <th class="pb-3">Nomi / Izoh</th>
+                    <th class="pb-3">Kategoriya</th>
+                    <th class="pb-3">Sana</th>
+                    <th class="pb-3 text-right">Summa</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTransactionsBody" class="divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="recentEmptyMsg" class="hidden py-8 text-center text-xs text-slate-400">
+              Hozircha hech qanday amal kiritilmagan.
+            </div>
+          </div>
+
+          <!-- Quick Budget Status -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold">Budjet holati</h3>
+                  <p class="text-xs text-slate-400">Oylik limitlar sarfi</p>
+                </div>
+                <button onclick="switchTab('budgets')" class="text-xs font-bold text-indigo-500 hover:text-indigo-400">Boshqarish</button>
+              </div>
+              <div id="overviewBudgetList" class="space-y-3.5 max-h-64 overflow-y-auto pr-1">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Jami oylik limit:</span>
+              <span id="overviewTotalLimit" class="font-bold">0 so'm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: XARAJATLAR NAZORATI (TRANSACTIONS) -->
+      <div id="tab-expenses" class="tab-content hidden space-y-6">
+        <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+          <!-- Filters Bar -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="relative flex-1 max-w-md">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="searchInput" oninput="renderAll()" placeholder="Nomi yoki izoh bo'yicha qidirish..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="typeFilter" onchange="renderAll()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Barcha turlar</option>
+                <option value="income">Faqat Kirimlar (+)</option>
+                <option value="expense">Faqat Chiqimlar (-)</option>
+              </select>
+              <select id="categoryFilter" onchange="renderAll()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Barcha kategoriyalar</option>
+                <option value="Oziq-ovqat">Oziq-ovqat</option>
+                <option value="Transport">Transport</option>
+                <option value="Kommunal xizmatlar">Kommunal xizmatlar</option>
+                <option value="Kiyim-kechak">Kiyim-kechak</option>
+                <option value="Sog'liq">Sog'liq</option>
+                <option value="Ko'ngilochar">Ko'ngilochar</option>
+                <option value="Boshqa">Boshqa</option>
+                <option value="Oylik daromad / Kirim">Oylik daromad / Kirim</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Full Transactions Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase text-slate-400">
+                  <th class="py-3.5 px-2">Amal nomi</th>
+                  <th class="py-3.5 px-2">Kategoriya</th>
+                  <th class="py-3.5 px-2">Sana</th>
+                  <th class="py-3.5 px-2 text-right">Summa</th>
+                  <th class="py-3.5 px-2 text-center">O'chirish</th>
+                </tr>
+              </thead>
+              <tbody id="fullTransactionsBody" class="divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="emptyTransactionsMsg" class="hidden py-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-500 dark:text-slate-400">Tranzaksiyalar ro'yxati bo'sh</p>
+            <p class="text-xs text-slate-400 mt-1">Yuqoridagi "+ Yangi amal" tugmasini bosib kirim yoki xarajat qo'shing.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BUDJET REJALASHTIRISH (BUDGET PLANNER) -->
+      <div id="tab-budgets" class="tab-content hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white shadow-lg">
+          <div>
+            <h3 class="text-lg font-extrabold">Oylik Budjet Rejalashtirgichi</h3>
+            <p class="text-xs text-white/85 mt-0.5">Har bir yo'nalish uchun belgilangan limitlaringiz va joriy sarf holati.</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-xs uppercase tracking-wider text-white/75">Umumiy budjet sarfi</span>
+            <div id="budgetSummaryText" class="text-xl font-extrabold">0 / 0 so'm</div>
+          </div>
+        </div>
+
+        <div id="budgetCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Budget Cards Populated via JS -->
+        </div>
+      </div>
+
+      <!-- TAB 4: STATISTIKA & TAHLIL (STATISTICS) -->
+      <div id="tab-statistics" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Category Comparison Bar Chart -->
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold mb-1">Budjet limiti va Haqiqiy xarajat</h3>
+            <p class="text-xs text-slate-400 mb-5">Kategoriyalar kesimida reja va haqiqiy sarf taqqoslamasi</p>
+            <div class="relative h-72 w-full">
+              <canvas id="budgetComparisonChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Real-Time Financial Analytics -->
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-5">
+            <div>
+              <h3 class="text-base font-bold mb-1">Shaxsiy moliyaviy ko'rsatkichlar</h3>
+              <p class="text-xs text-slate-400 mb-4">Kiritilgan daromad va xarajatlaringiz asosida real hisob-kitob</p>
+              
+              <div id="insightsContainer" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <p class="text-[11px] text-slate-400">Eng katta xarajat</p>
+                <p id="topCategoryStat" class="text-sm font-extrabold text-rose-500 mt-1 truncate">—</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <p class="text-[11px] text-slate-400">Kunlik o'rtacha sarf</p>
+                <p id="dailyAvgStat" class="text-sm font-extrabold mt-1">0 so'm</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <p class="text-[11px] text-slate-400">Qolgan budjet limiti</p>
+                <p id="remainingBudgetStat" class="text-sm font-extrabold text-emerald-500 mt-1">0 so'm</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       ONBOARDING / INITIAL SETUP MODAL (SHAXSIY MA'LUMOTLARNI KIRITISH)
+  ===================================================================== -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25 shrink-0">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Shaxsiy moliyangizni sozlang</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Oylik daromadingiz va xarajat limitlaringizni kiriting</p>
+          </div>
+        </div>
+        <button id="closeSetupBtn" onclick="closeSetupModal()" class="hidden p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="setupForm" onsubmit="handleSetupSubmit(event)" class="space-y-6">
+        <!-- Main Income & Initial Balance -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+              Oylik daromadingiz (so'm) <span class="text-rose-500">*</span>
+            </label>
+            <input type="number" id="setupMonthlyIncome" required min="0" step="10000" placeholder="Masalan: 6000000" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <p class="text-[11px] text-slate-400 mt-1">Asosiy oylik maosh yoki daromad</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+              Boshlang'ich balans / Jamg'arma (so'm)
+            </label>
+            <input type="number" id="setupInitialBalance" min="0" step="10000" placeholder="Ixtiyoriy (Masalan: 1500000)" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <p class="text-[11px] text-slate-400 mt-1">Hozir qo'lingizda mavjud qo'shimcha pul</p>
+          </div>
+        </div>
+
+        <!-- Category Monthly Budget Limits -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Oylik budjet limitlari (so'mda)</h3>
+            <span class="text-[11px] text-slate-400">Keyinchalik o'zgartirish mumkin</span>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Oziq-ovqat</label>
+              <input type="number" id="limit-Oziq-ovqat" min="0" step="10000" placeholder="2000000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Transport</label>
+              <input type="number" id="limit-Transport" min="0" step="10000" placeholder="600000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kommunal xizmatlar</label>
+              <input type="number" id="limit-Kommunal xizmatlar" min="0" step="10000" placeholder="800000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kiyim-kechak</label>
+              <input type="number" id="limit-Kiyim-kechak" min="0" step="10000" placeholder="700000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Sog'liq</label>
+              <input type="number" id="limit-Sog'liq" min="0" step="10000" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Ko'ngilochar</label>
+              <input type="number" id="limit-Ko'ngilochar" min="0" step="10000" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold mb-1">Boshqa xarajatlar</label>
+              <input type="number" id="limit-Boshqa" min="0" step="10000" placeholder="400000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" id="resetAllBtn" onclick="confirmFullReset()" class="hidden w-full sm:w-auto px-4 py-3 rounded-xl text-xs font-bold text-rose-500 bg-rose-500/10 hover:bg-rose-500/20 transition flex items-center justify-center gap-2">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Barcha ma'lumotlarni tozalash</span>
+          </button>
+          <button type="submit" class="w-full sm:w-auto ml-auto px-8 py-3.5 rounded-xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+            <span>Boshlash</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: YANGI TRANZAKSIYA QO'SHISH (KIRIM / CHIQIM)
+  ===================================================================== -->
+  <div id="transactionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-extrabold">Yangi moliyaviy amal</h3>
+        <button onclick="closeTransactionModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="transactionForm" onsubmit="handleAddTransaction(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <label class="cursor-pointer">
+            <input type="radio" name="txType" value="expense" checked onchange="updateCategoryOptions()" class="peer sr-only">
+            <div class="py-2 text-center text-xs font-bold rounded-lg peer-checked:bg-rose-500 peer-checked:text-white text-slate-500 transition">
+              Chiqim (Xarajat)
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="txType" value="income" onchange="updateCategoryOptions()" class="peer sr-only">
+            <div class="py-2 text-center text-xs font-bold rounded-lg peer-checked:bg-emerald-500 peer-checked:text-white text-slate-500 transition">
+              Kirim (Daromad)
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Nomi / Izoh</label>
+          <input type="text" id="txTitle" required placeholder="Masalan: Oziq-ovqat xaridi yoki Qo'shimcha daromad" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Summa (so'm)</label>
+            <input type="number" id="txAmount" required min="100" step="100" placeholder="100000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Sana</label>
+            <input type="date" id="txDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Kategoriya</label>
+          <select id="txCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeTransactionModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Bekor qilish</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 transition">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BUDJET LIMITINI TAHRIRLASH -->
+  <div id="budgetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold mb-1">Budjet limitini o'zgartirish</h3>
+      <p id="budgetModalCategoryLabel" class="text-xs text-emerald-500 font-bold mb-4">Kategoriya</p>
+      
+      <form onsubmit="handleSaveBudget(event)" class="space-y-4">
+        <input type="hidden" id="editBudgetCategory">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1.5">Oylik maksimal limit (so'm)</label>
+          <input type="number" id="editBudgetLimitInput" required min="0" step="10000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeBudgetModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Bekor qilish</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-600 text-white">Yangilash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 px-4 py-3 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold shadow-xl flex items-center gap-2.5">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-white"></i>
+    <span id="toastMsg">Amal muvaffaqiyatli bajarildi!</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CATEGORIES & CLEAN INITIAL STATE
+    // ==========================================
+    const EXPENSE_CATEGORIES = [
+      "Oziq-ovqat",
+      "Transport",
+      "Kommunal xizmatlar",
+      "Kiyim-kechak",
+      "Sog'liq",
+      "Ko'ngilochar",
+      "Boshqa"
+    ];
+
+    const CATEGORY_META = {
+      "Oziq-ovqat": { color: "#10b981", bg: "bg-emerald-500/10 text-emerald-500", icon: "shopping-bag" },
+      "Transport": { color: "#3b82f6", bg: "bg-blue-500/10 text-blue-500", icon: "car" },
+      "Kommunal xizmatlar": { color: "#f59e0b", bg: "bg-amber-500/10 text-amber-500", icon: "zap" },
+      "Kiyim-kechak": { color: "#ec4899", bg: "bg-pink-500/10 text-pink-500", icon: "shirt" },
+      "Sog'liq": { color: "#f43f5e", bg: "bg-rose-500/10 text-rose-500", icon: "heart-pulse" },
+      "Ko'ngilochar": { color: "#8b5cf6", bg: "bg-purple-500/10 text-purple-500", icon: "film" },
+      "Boshqa": { color: "#64748b", bg: "bg-slate-500/10 text-slate-400", icon: "layers" },
+      "Oylik daromad / Kirim": { color: "#14b8a6", bg: "bg-teal-500/10 text-teal-500", icon: "briefcase" }
+    };
+
+    const STORAGE_KEY = 'fintrack_personal_v1';
+
+    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      isConfigured: false,
+      monthlyIncome: 0,
+      initialBalance: 0,
+      transactions: [],
+      budgets: {
+        "Oziq-ovqat": 0,
+        "Transport": 0,
+        "Kommunal xizmatlar": 0,
+        "Kiyim-kechak": 0,
+        "Sog'liq": 0,
+        "Ko'ngilochar": 0,
+        "Boshqa": 0
+      }
+    };
+
+    let cashFlowChartInstance = null;
+    let donutChartInstance = null;
+    let budgetCompChartInstance = null;
+
+    // ==========================================
+    // 2. HELPERS & PERSISTENCE
+    // ==========================================
+    function formatUZS(num) {
+      const val = Math.round(Number(num) || 0);
+      return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 3. ONBOARDING / SETUP MODAL LOGIC
+    // ==========================================
+    function openSetupModal(allowClose = false) {
+      const modal = document.getElementById('setupModal');
+      const closeBtn = document.getElementById('closeSetupBtn');
+      const resetBtn = document.getElementById('resetAllBtn');
+
+      if (allowClose && appState.isConfigured) {
+        closeBtn.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        closeBtn.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      }
+
+      // Pre-fill existing values if already configured
+      document.getElementById('setupMonthlyIncome').value = appState.monthlyIncome || '';
+      document.getElementById('setupInitialBalance').value = appState.initialBalance || '';
+
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const input = document.getElementById(`limit-${cat}`);
+        if (input) {
+          input.value = appState.budgets[cat] || '';
+        }
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSetupModal() {
+      const modal = document.getElementById('setupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSetupSubmit(e) {
+      e.preventDefault();
+      const monthlyIncome = Math.max(0, Number(document.getElementById('setupMonthlyIncome').value) || 0);
+      const initialBalance = Math.max(0, Number(document.getElementById('setupInitialBalance').value) || 0);
+
+      const newBudgets = {};
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const val = Number(document.getElementById(`limit-${cat}`).value) || 0;
+        newBudgets[cat] = Math.max(0, val);
+      });
+
+      const wasFirstSetup = !appState.isConfigured;
+
+      appState.monthlyIncome = monthlyIncome;
+      appState.initialBalance = initialBalance;
+      appState.budgets = newBudgets;
+      appState.isConfigured = true;
+
+      // On initial setup, record the monthly income as the first income entry if > 0
+      if (wasFirstSetup && monthlyIncome > 0 && appState.transactions.length === 0) {
+        appState.transactions.push({
+          id: Date.now(),
+          title: "Oylik daromad",
+          amount: monthlyIncome,
+          type: "income",
+          category: "Oylik daromad / Kirim",
+          date: new Date().toISOString().split('T')[0]
+        });
+      }
+
+      saveState();
+      closeSetupModal();
+      renderAll();
+      showToast(wasFirstSetup ? "Shaxsiy moliya paneli tayyor!" : "Sozlamalar yangilandi!");
+    }
+
+    function confirmFullReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        isConfigured: false,
+        monthlyIncome: 0,
+        initialBalance: 0,
+        transactions: [],
+        budgets: {
+          "Oziq-ovqat": 0,
+          "Transport": 0,
+          "Kommunal xizmatlar": 0,
+          "Kiyim-kechak": 0,
+          "Sog'liq": 0,
+          "Ko'ngilochar": 0,
+          "Boshqa": 0
+        }
+      };
+      renderAll();
+      openSetupModal(false);
+      showToast("Barcha ma'lumotlar tozalandi");
+    }
+
+    // ==========================================
+    // 4. NAVIGATION & THEME
+    // ==========================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      activeBtn.classList.add('bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+
+      const titles = {
+        overview: ["Umumiy ko'rinish", "Shaxsiy moliyaviy ko'rsatkichlaringiz va oylik tahlil"],
+        expenses: ["Xarajatlar nazorati", "Barcha kirim va chiqim amallaringizni boshqaring"],
+        budgets: ["Budjet rejalashtirish", "Oylik sarf limitlari va kategoriyalar nazorati"],
+        statistics: ["Statistika & Tahlil", "Kiritilgan ma'lumotlar asosida real hisob-kitoblar"]
+      };
+
+      document.getElementById('pageTitle').textContent = titles[tabId][0];
+      document.getElementById('pageSubtitle').textContent = titles[tabId][1];
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileMenu();
+      }
+    }
+
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobileBackdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      updateCharts();
+    }
+
+    // ==========================================
+    // 5. CORE RENDERING LOGIC
+    // ==========================================
+    function renderAll() {
+      const txList = appState.transactions;
+      const recordedIncome = txList.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+      const totalExpense = txList.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+      const expenseCount = txList.filter(t => t.type === 'expense').length;
+
+      // Total income considers recorded income transactions (or configured monthlyIncome if user deleted it)
+      const effectiveIncome = recordedIncome > 0 ? recordedIncome : appState.monthlyIncome;
+      const currentBalance = appState.initialBalance + recordedIncome - totalExpense;
+      
+      const savingsAmount = Math.max(0, currentBalance);
+      const totalAvailableFunds = appState.initialBalance + effectiveIncome;
+      const savingsRate = totalAvailableFunds > 0
+        ? Math.max(0, Math.round(((totalAvailableFunds - totalExpense) / totalAvailableFunds) * 100))
+        : 0;
+
+      // Update KPI Cards
+      document.getElementById('kpiBalance').textContent = formatUZS(currentBalance);
+      document.getElementById('kpiInitialSub').textContent = formatUZS(appState.initialBalance);
+      document.getElementById('kpiIncome').textContent = formatUZS(effectiveIncome);
+      document.getElementById('kpiExpense').textContent = formatUZS(totalExpense);
+      document.getElementById('kpiExpenseCount').textContent = `${expenseCount} ta xarajat amali`;
+      document.getElementById('kpiSavings').textContent = `${savingsRate}%`;
+      document.getElementById('kpiSavingsAmount').textContent = formatUZS(savingsAmount);
+
+      renderTransactions();
+      renderBudgets();
+      renderStatistics(effectiveIncome, totalExpense);
+      updateCharts(effectiveIncome, totalExpense);
+      lucide.createIcons();
+    }
+
+    function renderTransactions() {
+      const sorted = [...appState.transactions].sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+
+      // 1. Overview Recent (Top 5)
+      const recentBody = document.getElementById('recentTransactionsBody');
+      const recentEmpty = document.getElementById('recentEmptyMsg');
+
+      if (sorted.length === 0) {
+        recentBody.innerHTML = '';
+        recentEmpty.classList.remove('hidden');
+      } else {
+        recentEmpty.classList.add('hidden');
+        recentBody.innerHTML = sorted.slice(0, 5).map(tx => {
+          const meta = CATEGORY_META[tx.category] || CATEGORY_META["Boshqa"];
+          const isInc = tx.type === 'income';
+          return `
+            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 pr-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
+                    <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <span class="font-semibold text-xs sm:text-sm">${tx.title}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-2">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${tx.category}</span>
+              </td>
+              <td class="py-3.5 px-2 text-xs text-slate-400">${tx.date}</td>
+              <td class="py-3.5 pl-2 text-right font-bold text-xs sm:text-sm ${isInc ? 'text-emerald-500' : 'text-rose-500'}">
+                ${isInc ? '+' : '-'}${formatUZS(tx.amount)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 2. Full Filtered Transactions Table
+      const searchVal = document.getElementById('searchInput').value.toLowerCase();
+      const typeVal = document.getElementById('typeFilter').value;
+      const catVal = document.getElementById('categoryFilter').value;
+
+      const filtered = sorted.filter(tx => {
+        const matchSearch = tx.title.toLowerCase().includes(searchVal);
+        const matchType = typeVal === 'all' || tx.type === typeVal;
+        const matchCat = catVal === 'all' || tx.category === catVal;
+        return matchSearch && matchType && matchCat;
+      });
+
+      const fullBody = document.getElementById('fullTransactionsBody');
+      const emptyMsg = document.getElementById('emptyTransactionsMsg');
+
+      if (filtered.length === 0) {
+        fullBody.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+        fullBody.innerHTML = filtered.map(tx => {
+          const meta = CATEGORY_META[tx.category] || CATEGORY_META["Boshqa"];
+          const isInc = tx.type === 'income';
+          return `
+            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
+                    <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <span class="font-semibold">${tx.title}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${tx.category}</span>
+              </td>
+              <td class="py-3.5 px-2 text-xs text-slate-400">${tx.date}</td>
+              <td class="py-3.5 px-2 text-right font-bold ${isInc ? 'text-emerald-500' : 'text-rose-500'}">
+                ${isInc ? '+' : '-'}${formatUZS(tx.amount)}
+              </td>
+              <td class="py-3.5 px-2 text-center">
+                <button onclick="deleteTransaction(${tx.id})" title="O'chirish" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderBudgets() {
+      const overviewList = document.getElementById('overviewBudgetList');
+      const cardsGrid = document.getElementById('budgetCardsGrid');
+      
+      let totalLimit = 0;
+      let totalSpentInBudgets = 0;
+      let overviewHTML = '';
+      let cardsHTML = '';
+
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const limit = appState.budgets[cat] || 0;
+        const spent = appState.transactions
+          .filter(t => t.type === 'expense' && t.category === cat)
+          .reduce((acc, t) => acc + t.amount, 0);
+
+        totalLimit += limit;
+        totalSpentInBudgets += spent;
+
+        const pct = limit > 0 ? Math.round((spent / limit) * 100) : (spent > 0 ? 100 : 0);
+        const clampedPct = Math.min(100, pct);
+        
+        let barColor = 'bg-emerald-500';
+        let badgeText = limit === 0 ? 'Limit belgilanmagan' : 'Me’yorda';
+        let badgeStyle = limit === 0 ? 'bg-slate-500/10 text-slate-400' : 'bg-emerald-500/10 text-emerald-500';
+
+        if (limit > 0 && pct > 95) {
+          barColor = 'bg-rose-500';
+          badgeText = 'Limitdan oshdi!';
+          badgeStyle = 'bg-rose-500/10 text-rose-500';
+        } else if (limit > 0 && pct >= 75) {
+          barColor = 'bg-amber-500';
+          badgeText = 'Limitga yaqin';
+          badgeStyle = 'bg-amber-500/10 text-amber-500';
+        }
+
+        const meta = CATEGORY_META[cat];
+
+        // Overview Compact Row
+        overviewHTML += `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold">${cat}</span>
+              <span class="text-slate-400"><strong class="text-slate-700 dark:text-slate-200">${limit > 0 ? pct + '%' : '—'}</strong> (${formatUZS(spent)})</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${limit > 0 ? clampedPct : 0}%"></div>
+            </div>
+          </div>
+        `;
+
+        // Detailed Budget Card
+        const remaining = Math.max(0, limit - spent);
+        cardsHTML += `
+          <div class="glass-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center">
+                  <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-base">${cat}</h4>
+                  <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeStyle}">${badgeText}</span>
+                </div>
+              </div>
+              <button onclick="openBudgetModal('${cat}', ${limit})" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-500 transition" title="Limitni tahrirlash">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-400">Sarflandi: <strong class="text-slate-800 dark:text-slate-100">${formatUZS(spent)}</strong></span>
+                <span class="font-extrabold">${limit > 0 ? pct + '%' : '0%'}</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${limit > 0 ? clampedPct : 0}%"></div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Limit: <strong class="text-slate-700 dark:text-slate-300">${formatUZS(limit)}</strong></span>
+              <span class="text-emerald-500 font-bold">Qoldiq: ${formatUZS(remaining)}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      overviewList.innerHTML = overviewHTML;
+      cardsGrid.innerHTML = cardsHTML;
+      document.getElementById('overviewTotalLimit').textContent = formatUZS(totalLimit);
+      document.getElementById('budgetSummaryText').textContent = `${formatUZS(totalSpentInBudgets)} / ${formatUZS(totalLimit)}`;
+    }
+
+    function renderStatistics(effectiveIncome, totalExpense) {
+      const catTotals = {};
+      appState.transactions.filter(t => t.type === 'expense').forEach(t => {
+        catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+      });
+
+      let topCat = "Hali yo'q";
+      let topVal = 0;
+      Object.entries(catTotals).forEach(([cat, val]) => {
+        if (val > topVal) {
+          topVal = val;
+          topCat = `${cat} (${formatUZS(val)})`;
+        }
+      });
+
+      const totalBudgetLimit = Object.values(appState.budgets).reduce((a, b) => a + b, 0);
+      const remainingBudget = Math.max(0, totalBudgetLimit - totalExpense);
+      const dailyAvg = Math.round(totalExpense / 30);
+
+      document.getElementById('topCategoryStat').textContent = topCat;
+      document.getElementById('dailyAvgStat').textContent = formatUZS(dailyAvg);
+      document.getElementById('remainingBudgetStat').textContent = formatUZS(remainingBudget);
+
+      const expenseRatio = effectiveIncome > 0 ? Math.round((totalExpense / effectiveIncome) * 100) : 0;
+
+      const insights = [
+        {
+          icon: "pie-chart",
+          color: "text-indigo-500 bg-indigo-500/10",
+          title: "Daromadga nisbatan xarajat ulushi",
+          desc: effectiveIncome > 0
+            ? `Siz oylik daromadingizning ${expenseRatio}% qismini sarfladingiz.`
+            : "Tahlilni ko'rish uchun oylik daromadingizni kiriting."
+        },
+        {
+          icon: "shield-check",
+          color: "text-emerald-500 bg-emerald-500/10",
+          title: "Budjet intizomi",
+          desc: totalBudgetLimit > 0
+            ? `Umumiy belgilangan ${formatUZS(totalBudgetLimit)} budjetdan ${formatUZS(remainingBudget)} qoldi.`
+            : "Budjet rejalashtirish bo'limida kategoriyalar uchun limit belgilang."
+        }
+      ];
+
+      document.getElementById('insightsContainer').innerHTML = insights.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl ${item.color} flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold">${item.title}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 6. CHARTS (100% REAL USER DATA)
+    // ==========================================
+    function updateCharts(effectiveIncome = 0, totalExpense = 0) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      const totalBudgetLimit = Object.values(appState.budgets).reduce((a, b) => a + b, 0);
+      const netRemaining = Math.max(0, (appState.initialBalance + effectiveIncome) - totalExpense);
+
+      // 1. Overview Bar Chart: Kirim vs Budjet Limiti vs Haqiqiy Xarajat vs Qoldiq
+      const ctxFlow = document.getElementById('cashFlowChart').getContext('2d');
+      if (cashFlowChartInstance) cashFlowChartInstance.destroy();
+
+      cashFlowChartInstance = new Chart(ctxFlow, {
+        type: 'bar',
+        data: {
+          labels: ['Oylik Daromad', 'Umumiy Budjet', 'Jami Xarajat', 'Sof Qoldiq'],
+          datasets: [{
+            label: 'Summa',
+            data: [effectiveIncome, totalBudgetLimit, totalExpense, netRemaining],
+            backgroundColor: ['#10b981', '#6366f1', '#f43f5e', '#f59e0b'],
+            borderRadius: 10,
+            barPercentage: 0.45
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => formatUZS(ctx.raw)
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 12, weight: '600' } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { size: 11 },
+                callback: (val) => val >= 1000000 ? (val / 1000000).toFixed(1) + ' mln' : (val / 1000) + ' ming'
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Category Expense Donut Chart
+      const catValues = EXPENSE_CATEGORIES.map(cat =>
+        appState.transactions.filter(t => t.type === 'expense' && t.category === cat).reduce((a, b) => a + b.amount, 0)
+      );
+      const totalExpSum = catValues.reduce((a, b) => a + b, 0);
+      const catColors = EXPENSE_CATEGORIES.map(cat => CATEGORY_META[cat].color);
+
+      const ctxDonut = document.getElementById('categoryDonutChart').getContext('2d');
+      if (donutChartInstance) donutChartInstance.destroy();
+
+      const emptyStateEl = document.getElementById('donutEmptyState');
+      const legendEl = document.getElementById('donutLegend');
+
+      if (totalExpSum === 0) {
+        emptyStateEl.classList.remove('hidden');
+        legendEl.innerHTML = '';
+      } else {
+        emptyStateEl.classList.add('hidden');
+        donutChartInstance = new Chart(ctxDonut, {
+          type: 'doughnut',
+          data: {
+            labels: EXPENSE_CATEGORIES,
+            datasets: [{
+              data: catValues,
+              backgroundColor: catColors,
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.label}: ${formatUZS(ctx.raw)}`
+                }
+              }
+            }
+          }
+        });
+
+        legendEl.innerHTML = EXPENSE_CATEGORIES.map((cat, idx) => {
+          const val = catValues[idx];
+          if (val === 0) return '';
+          const pct = Math.round((val / totalExpSum) * 100);
+          return `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${catColors[idx]}"></span>
+                <span class="text-slate-600 dark:text-slate-300 font-medium">${cat}</span>
+              </div>
+              <span class="font-bold">${pct}% (${formatUZS(val)})</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Statistics Tab: Budget Limit vs Actual Spending Chart
+      const ctxComp = document.getElementById('budgetComparisonChart').getContext('2d');
+      if (budgetCompChartInstance) budgetCompChartInstance.destroy();
+
+      const limitValues = EXPENSE_CATEGORIES.map(cat => appState.budgets[cat] || 0);
+
+      budgetCompChartInstance = new Chart(ctxComp, {
+        type: 'bar',
+        data: {
+          labels: EXPENSE_CATEGORIES,
+          datasets: [
+            {
+              label: 'Belgilangan limit',
+              data: limitValues,
+              backgroundColor: 'rgba(99, 102, 241, 0.75)',
+              borderRadius: 6
+            },
+            {
+              label: 'Haqiqiy xarajat',
+              data: catValues,
+              backgroundColor: '#f43f5e',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatUZS(ctx.raw)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { color: textColor, callback: (val) => (val / 1000) + ' ming' }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 7. TRANSACTION & BUDGET MODALS
+    // ==========================================
+    function openTransactionModal() {
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      updateCategoryOptions();
+      const modal = document.getElementById('transactionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTransactionModal() {
+      const modal = document.getElementById('transactionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('transactionForm').reset();
+    }
+
+    function updateCategoryOptions() {
+      const type = document.querySelector('input[name="txType"]:checked').value;
+      const select = document.getElementById('txCategory');
+      if (type === 'income') {
+        select.innerHTML = `<option value="Oylik daromad / Kirim">Oylik daromad / Kirim</option>`;
+      } else {
+        select.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+    }
+
+    function handleAddTransaction(e) {
+      e.preventDefault();
+      const type = document.querySelector('input[name="txType"]:checked').value;
+      const title = document.getElementById('txTitle').value.trim();
+      const amount = Math.round(Number(document.getElementById('txAmount').value) || 0);
+      const date = document.getElementById('txDate').value;
+      const category = document.getElementById('txCategory').value;
+
+      if (!title || amount <= 0) return;
+
+      appState.transactions.push({
+        id: Date.now(),
+        title,
+        amount,
+        type,
+        category,
+        date
+      });
+
+      saveState();
+      closeTransactionModal();
+      renderAll();
+      showToast(type === 'income' ? "Kirim qo'shildi!" : "Xarajat qayd etildi!");
+    }
+
+    function deleteTransaction(id) {
+      appState.transactions = appState.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast("Amal o'chirildi");
+    }
+
+    function openBudgetModal(category, currentLimit) {
+      document.getElementById('editBudgetCategory').value = category;
+      document.getElementById('budgetModalCategoryLabel').textContent = category;
+      document.getElementById('editBudgetLimitInput').value = currentLimit;
+      const modal = document.getElementById('budgetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBudgetModal() {
+      const modal = document.getElementById('budgetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveBudget(e) {
+      e.preventDefault();
+      const cat = document.getElementById('editBudgetCategory').value;
+      const newLimit = Math.max(0, Math.round(Number(document.getElementById('editBudgetLimitInput').value) || 0));
+      if (cat) {
+        appState.budgets[cat] = newLimit;
+        saveState();
+        closeBudgetModal();
+        renderAll();
+        showToast(`${cat} budjet limiti yangilandi!`);
+      }
+    }
+
+    // ==========================================
+    // 8. INITIALIZATION ON LOAD
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      if (!appState.isConfigured) {
+        openSetupModal(false);
+      }
+    });
+  </script>
+</body>
+</html>
